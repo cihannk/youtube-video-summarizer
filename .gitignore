@@ -6,3 +6,6 @@ __pycache__/
 .pytest_cache/
 *.pyc
 failed_*.txt
+venv/
+env/
+.venv/
