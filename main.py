@@ -6,7 +6,7 @@ from pathlib import Path
 
 import config
 from poller import fetch_new_videos
-from gemini_client import summarize_video
+from summarizer import summarize_video, TranscriptUnavailableError
 from telegram_client import send_message, format_summary
 from state import State
 
@@ -33,7 +33,7 @@ def _load_channels() -> list[dict]:
 def process_channel(
     channel: dict,
     state: State,
-    gemini_key: str,
+    openrouter_key: str,
     tg_token: str,
     chat_id: str,
 ):
@@ -44,11 +44,14 @@ def process_channel(
         video_id = video["video_id"]
 
         try:
-            summary = summarize_video(video["url"], channel["prompt"], gemini_key)
+            summary = summarize_video(video["url"], channel["prompt"], openrouter_key)
+        except TranscriptUnavailableError:
+            logger.info("Transcript not ready for %s, will retry next cycle.", video_id)
+            continue
         except Exception as exc:
             attempts = state.increment_attempts(video_id)
             logger.error(
-                "Gemini failed for %s (cycle attempt %d/%d): %s",
+                "Summarization failed for %s (cycle attempt %d/%d): %s",
                 video_id, attempts, _MAX_CYCLE_ATTEMPTS, exc,
             )
             if attempts >= _MAX_CYCLE_ATTEMPTS:
@@ -80,7 +83,7 @@ def _run_once(state: State, channels: list[dict]):
         process_channel(
             channel,
             state,
-            config.GEMINI_API_KEY,
+            config.OPENROUTER_API_KEY,
             config.TELEGRAM_BOT_TOKEN,
             config.TELEGRAM_CHAT_ID,
         )

@@ -11,7 +11,7 @@ def _require(key: str) -> str:
     return value
 
 
-GEMINI_API_KEY = _require("GEMINI_API_KEY")
+OPENROUTER_API_KEY = _require("OPENROUTER_API_KEY")
 TELEGRAM_BOT_TOKEN = _require("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = _require("TELEGRAM_CHAT_ID")
 POLL_INTERVAL_MINUTES = int(os.getenv("POLL_INTERVAL_MINUTES", "20"))
