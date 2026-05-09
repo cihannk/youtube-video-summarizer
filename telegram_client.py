@@ -5,7 +5,7 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 _API = "https://api.telegram.org/bot{token}/sendMessage"
-_MAX_CHARS = 4096
+_MAX_CHARS = 4080  # leave headroom for (N/M) prefix added in send_message
 
 
 def format_summary(

@@ -5,7 +5,7 @@ from google.genai import types
 
 logger = logging.getLogger(__name__)
 
-_MODEL = "gemini-2.5-pro-preview-05-06"
+_MODEL = "gemini-2.5-pro"
 _MAX_RETRIES = 3
 
 
