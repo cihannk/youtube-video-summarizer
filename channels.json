@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Example Ekonomi Kanalı",
+    "channel_id": "UCxxxxxxxxxxxxxxxxxxxxxx",
+    "prompt": "Bu bir ekonomi ve finans kanalıdır. Videonun tamamını izle ve yalnızca ekonomik analiz, piyasa yorumu, veri veya öngörü içeren her kısmı detaylıca özetle. Reklam, kişisel sohbet ve ekonomiyle ilgisiz konuları tamamen atla. Hiçbir ekonomik detayı kaçırma."
+  }
+]

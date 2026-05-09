@@ -1,0 +1,8 @@
+.env
+processed.json
+app.log
+*.log
+__pycache__/
+.pytest_cache/
+*.pyc
+failed_*.txt
