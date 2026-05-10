@@ -67,6 +67,14 @@ def sudo(ssh: paramiko.SSHClient, cmd: str, check: bool = True) -> str:
     return run(ssh, f"echo '{PASSWORD}' | sudo -S {cmd} 2>&1", check=check)
 
 
+def remote_exists(sftp: paramiko.SFTPClient, path: str) -> bool:
+    try:
+        sftp.stat(path)
+        return True
+    except OSError:
+        return False
+
+
 def upload(sftp: paramiko.SFTPClient, local_path: Path, remote_path: str):
     print(f"  upload: {local_path.name} -> {remote_path}")
     sftp.put(str(local_path), remote_path)
@@ -89,7 +97,11 @@ def main():
         if not local.exists():
             print(f"  SKIP (not found): {filename}")
             continue
-        upload(sftp, local, f"{REMOTE_DIR}/{filename}")
+        remote_path = f"{REMOTE_DIR}/{filename}"
+        if filename == ".env" and remote_exists(sftp, remote_path):
+            print(f"  SKIP (already exists on remote): {filename}")
+            continue
+        upload(sftp, local, remote_path)
 
     print("\n3. Installing system packages and Python venv...")
     # Force-stop unattended-upgrades and clear any apt/dpkg locks

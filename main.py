@@ -73,12 +73,40 @@ def process_channel(
             summary=summary,
             url=video["url"],
         )
-        send_message(message, tg_token, chat_id, video_id=video_id)
+        try:
+            send_message(message, tg_token, chat_id, video_id=video_id)
+        except Exception as exc:
+            attempts = state.increment_attempts(video_id)
+            logger.error(
+                "Telegram send failed for %s (attempt %d/%d): %s",
+                video_id, attempts, _MAX_CYCLE_ATTEMPTS, exc,
+            )
+            if attempts >= _MAX_CYCLE_ATTEMPTS:
+                state.mark_failed(video_id)
+                logger.error("Permanently skipped video %s after %d Telegram failures", video_id, _MAX_CYCLE_ATTEMPTS)
+            continue
+
         state.mark_processed(video_id)
         logger.info("Processed video %s: %s", video_id, video["title"])
 
 
+def _retry_failed_files(state: State, tg_token: str, chat_id: str):
+    logger = logging.getLogger(__name__)
+    for failed_file in sorted(Path(".").glob("failed_*.txt")):
+        video_id = failed_file.stem.removeprefix("failed_")
+        text = failed_file.read_text(encoding="utf-8")
+        try:
+            send_message(text, tg_token, chat_id, video_id=video_id)
+            failed_file.unlink()
+            if not state.is_processed(video_id):
+                state.mark_processed(video_id)
+            logger.info("Resent and cleared failed file for video %s", video_id)
+        except Exception as exc:
+            logger.warning("Retry of failed file for video %s skipped: %s", video_id, exc)
+
+
 def _run_once(state: State, channels: list[dict]):
+    _retry_failed_files(state, config.TELEGRAM_BOT_TOKEN, config.TELEGRAM_CHAT_ID)
     for channel in channels:
         process_channel(
             channel,
